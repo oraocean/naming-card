@@ -168,6 +168,29 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
+    }
+
+    .tone-slots {
+      display: contents;
+    }
+
+    .inline-lock-input {
+      width: 82px;
+      height: 42px;
+      min-height: 42px !important;
+      padding: 6px 8px !important;
+      border-radius: 10px !important;
+      font-size: 0.95rem !important;
+      font-weight: 600;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .inline-lock-input.has-val {
+      border-color: var(--accent) !important;
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
     }
 
     .chip-btn {
@@ -248,10 +271,48 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 78px;
+      min-width: 84px;
       padding: 10px 8px;
       border-radius: 14px;
       background: var(--surface-soft);
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .char-col.locked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pin-btn {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 28px;
+    }
+
+    .pin-btn.locked {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .draw-sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .draw-sub-actions button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
     }
 
     .char-zhuyin {
@@ -525,6 +586,14 @@
       border: 1px solid var(--border);
       color: var(--text-muted);
     }
+
+    .summary-tag.locked {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 
@@ -543,16 +612,26 @@
 
       <div class="card-box">
         <div class="section-title">
-          <span>快速切換聲調</span>
+          <span>快速篩選（聲調・筆畫）</span>
           <button type="button" class="btn-secondary" style="min-height:34px;padding:4px 10px;font-size:0.84rem;" id="goto-filter-btn">更多條件</button>
         </div>
         <div style="margin-bottom:10px;">
-          <div class="hint" style="margin-bottom:6px;">名字第 1 字聲調</div>
-          <div class="chip-group" id="quick-tone1"></div>
+          <div class="hint" style="margin-bottom:6px;">名字第 1 字聲調（右側可直接輸入固定字）</div>
+          <div class="chip-group">
+            <div class="tone-slots" id="quick-tone1"></div>
+            <input type="text" id="quick-lock-char1" class="inline-lock-input" placeholder="固定字" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div class="hint" style="margin-bottom:6px;">名字第 2 字聲調（右側可直接輸入固定字）</div>
+          <div class="chip-group">
+            <div class="tone-slots" id="quick-tone2"></div>
+            <input type="text" id="quick-lock-char2" class="inline-lock-input" placeholder="固定字" />
+          </div>
         </div>
         <div>
-          <div class="hint" style="margin-bottom:6px;">名字第 2 字聲調</div>
-          <div class="chip-group" id="quick-tone2"></div>
+          <div class="hint" style="margin-bottom:6px;">單字筆畫上限（想挑筆畫少的字）</div>
+          <div class="chip-group" id="quick-max-strokes"></div>
         </div>
       </div>
     </section>
@@ -575,7 +654,7 @@
         <div class="section-title">第 1 字聲調（可選固定字）</div>
         <div class="chip-group" id="filter-tone1"></div>
         <div class="lock-row">
-          <input type="text" id="lock-char1" maxlength="1" placeholder="固定第1字" />
+          <input type="text" id="lock-char1" placeholder="固定第1字" />
           <span class="hint">選填：若已決定第 1 字，可直接輸入</span>
         </div>
       </div>
@@ -584,9 +663,15 @@
         <div class="section-title">第 2 字聲調（可選固定字）</div>
         <div class="chip-group" id="filter-tone2"></div>
         <div class="lock-row">
-          <input type="text" id="lock-char2" maxlength="1" placeholder="固定第2字" />
+          <input type="text" id="lock-char2" placeholder="固定第2字" />
           <span class="hint">選填：例如輸入「梓」或「子」</span>
         </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title">單字筆畫上限（康熙筆畫）</div>
+        <div class="chip-group" id="filter-max-strokes"></div>
+        <p class="hint">僅過濾未固定的字；若已固定某個字，該字不受上限影響。</p>
       </div>
 
       <div class="card-box">
@@ -878,11 +963,20 @@
     let customChars = loadJSON(STORAGE_CUSTOM_KEY, []);
     let favorites = loadJSON(STORAGE_FAV_KEY, []);
 
+    const MAX_STROKE_OPTIONS = [
+      { val: 0, label: "不限" },
+      { val: 8, label: "8畫以下" },
+      { val: 10, label: "10畫以下" },
+      { val: 12, label: "12畫以下" },
+      { val: 15, label: "15畫以下" }
+    ];
+
     const state = {
       surname: "謝",
       surnameStrokes: 17,
       tone1: 0,
       tone2: 0,
+      maxStrokes: 0,
       lockChar1: "",
       lockChar2: "",
       genders: { m: true, f: true, n: true },
@@ -890,7 +984,9 @@
       activeView: "draw",
       selectedPairKey: "all",
       listLimit: 60,
-      currentCard: null
+      currentCard: null,
+      history: [],
+      historyIndex: -1
     };
 
     let cachedPairs = [];
@@ -995,12 +1091,13 @@
       }
       return allChars.filter(ch => {
         if (tone !== 0 && ch.t !== tone) return false;
+        if (state.maxStrokes > 0 && ch.s > state.maxStrokes) return false;
         if (!state.genders[ch.g]) return false;
         return true;
       });
     }
 
-    function recompute() {
+    function recompute(keepCurrentCard = false) {
       const allChars = getAllChars();
       const pool1 = filterCharPool(allChars, state.tone1, state.lockChar1);
       const pool2 = filterCharPool(allChars, state.tone2, state.lockChar2);
@@ -1064,7 +1161,11 @@
       }
 
       updateHeaderAndSummary();
-      drawRandomCard();
+      if (keepCurrentCard && state.currentCard) {
+        renderCurrentCard();
+      } else {
+        drawRandomCard(true);
+      }
       renderListView();
       renderFavView();
     }
@@ -1085,22 +1186,40 @@
       document.getElementById("surname-hint").textContent = tianStr;
 
       const strip = document.getElementById("summary-strip");
-      const tags = [
-        `姓：${state.surname} (${state.surnameStrokes}畫)`,
-        `第1字：${state.lockChar1 ? `固定「${state.lockChar1}」` : toneLabel(state.tone1)}`,
-        `第2字：${state.lockChar2 ? `固定「${state.lockChar2}」` : toneLabel(state.tone2)}`
+      const tagItems = [
+        { text: `姓：${state.surname} (${state.surnameStrokes}畫)` },
+        state.lockChar1
+          ? { text: `📌 第1字：${state.lockChar1} ✕`, locked: true, unlock: 1 }
+          : { text: `第1字：${toneLabel(state.tone1)}` },
+        state.lockChar2
+          ? { text: `📌 第2字：${state.lockChar2} ✕`, locked: true, unlock: 2 }
+          : { text: `第2字：${toneLabel(state.tone2)}` }
       ];
+
+      if (state.maxStrokes > 0) {
+        tagItems.push({ text: `單字 ≤ ${state.maxStrokes}畫` });
+      }
 
       const gLabels = [];
       if (state.genders.m) gLabels.push("男");
       if (state.genders.f) gLabels.push("女");
       if (state.genders.n) gLabels.push("中性");
-      tags.push(`風格：${gLabels.join("/") || "無"}`);
+      tagItems.push({ text: `風格：${gLabels.join("/") || "無"}` });
 
-      if (state.rules.wai) tags.push("外格吉");
-      if (state.rules.sancai) tags.push("三才吉");
+      if (state.rules.wai) tagItems.push({ text: "外格吉" });
+      if (state.rules.sancai) tagItems.push({ text: "三才吉" });
 
-      strip.innerHTML = tags.map(t => `<span class="summary-tag">${t}</span>`).join("");
+      strip.innerHTML = "";
+      for (const item of tagItems) {
+        const span = document.createElement("span");
+        span.className = item.locked ? "summary-tag locked" : "summary-tag";
+        span.textContent = item.text;
+        if (item.unlock) {
+          span.title = "點擊解除固定";
+          span.addEventListener("click", () => toggleLockPosition(item.unlock, ""));
+        }
+        strip.appendChild(span);
+      }
     }
 
     function pickRandomCandidate() {
@@ -1191,8 +1310,79 @@
       renderFavView();
     }
 
-    function drawRandomCard() {
-      state.currentCard = pickRandomCandidate();
+    function syncLockInputs(skipEl = null) {
+      const pairs = [
+        [document.getElementById("quick-lock-char1"), state.lockChar1],
+        [document.getElementById("lock-char1"), state.lockChar1],
+        [document.getElementById("quick-lock-char2"), state.lockChar2],
+        [document.getElementById("lock-char2"), state.lockChar2]
+      ];
+      for (const [el, val] of pairs) {
+        if (!el) continue;
+        if (el !== skipEl && el.value !== val) {
+          el.value = val;
+        }
+        el.classList.toggle("has-val", Boolean(val));
+      }
+    }
+
+    function toggleLockPosition(pos, charVal) {
+      if (state.historyIndex >= 0) {
+        state.history = state.history.slice(0, state.historyIndex + 1);
+      }
+      if (pos === 1) {
+        const next = state.lockChar1 === charVal ? "" : charVal;
+        state.lockChar1 = next;
+        showToast(next ? `已固定第 1 字「${next}」\n可繼續抽卡或看全部搭配` : "已解除第 1 字固定", 1800);
+      } else {
+        const next = state.lockChar2 === charVal ? "" : charVal;
+        state.lockChar2 = next;
+        showToast(next ? `已固定第 2 字「${next}」\n可繼續抽卡或看全部搭配` : "已解除第 2 字固定", 1800);
+      }
+      syncLockInputs();
+      recompute(true);
+    }
+
+    function drawRandomCard(resetHistory = false) {
+      if (resetHistory) {
+        state.history = [];
+        state.historyIndex = -1;
+      }
+      // 若使用者剛看過上一張，按抽下一個先往歷史前進一步；到底才抽新卡
+      if (!resetHistory && state.historyIndex < state.history.length - 1) {
+        state.historyIndex++;
+        state.currentCard = state.history[state.historyIndex];
+        renderCurrentCard();
+        return;
+      }
+
+      const prevName = state.currentCard ? state.currentCard.fullName : "";
+      let nextCard = pickRandomCandidate();
+      if (nextCard && totalMatches > 1 && nextCard.fullName === prevName) {
+        for (let i = 0; i < 6; i++) {
+          const retry = pickRandomCandidate();
+          if (retry && retry.fullName !== prevName) {
+            nextCard = retry;
+            break;
+          }
+        }
+      }
+
+      state.currentCard = nextCard;
+      if (nextCard) {
+        state.history.push(nextCard);
+        if (state.history.length > 50) {
+          state.history.shift();
+        }
+        state.historyIndex = state.history.length - 1;
+      }
+      renderCurrentCard();
+    }
+
+    function drawPrevCard() {
+      if (state.historyIndex <= 0) return;
+      state.historyIndex--;
+      state.currentCard = state.history[state.historyIndex];
       renderCurrentCard();
     }
 
@@ -1220,12 +1410,15 @@
 
       const g = card.grids;
       const saved = isFav(card.fullName);
+      const isLocked1 = state.lockChar1 === card.c1.c;
+      const isLocked2 = state.lockChar2 === card.c2.c;
+      const canPrev = state.historyIndex > 0;
 
       container.innerHTML = `
         <div class="draw-card">
           <div class="draw-meta-top">
             <span>康熙筆畫：${card.surnameStrokes} + ${card.c1.s} + ${card.c2.s}</span>
-            <span>共 ${cachedPairs.length} 組吉畫配對</span>
+            <span>共 ${totalMatches.toLocaleString()} 種搭配</span>
           </div>
 
           <div class="char-display">
@@ -1234,15 +1427,21 @@
               <div class="char-big">${card.surname}</div>
               <div class="char-stroke">${card.surnameStrokes} 畫</div>
             </div>
-            <div class="char-col">
+            <div class="char-col ${isLocked1 ? "locked" : ""}">
               <div class="char-zhuyin">${card.c1.z || toneLabel(card.c1.t)}</div>
               <div class="char-big">${card.c1.c}</div>
               <div class="char-stroke">${card.c1.s} 畫</div>
+              <button type="button" class="pin-btn ${isLocked1 ? "locked" : ""}" id="pin-char1-btn">
+                ${isLocked1 ? "📌 已固定" : "📌 固定"}
+              </button>
             </div>
-            <div class="char-col">
+            <div class="char-col ${isLocked2 ? "locked" : ""}">
               <div class="char-zhuyin">${card.c2.z || toneLabel(card.c2.t)}</div>
               <div class="char-big">${card.c2.c}</div>
               <div class="char-stroke">${card.c2.s} 畫</div>
+              <button type="button" class="pin-btn ${isLocked2 ? "locked" : ""}" id="pin-char2-btn">
+                ${isLocked2 ? "📌 已固定" : "📌 固定"}
+              </button>
             </div>
           </div>
 
@@ -1286,11 +1485,24 @@
               🎲 抽下一個
             </button>
           </div>
+
+          <div class="draw-sub-actions">
+            <button type="button" class="btn-secondary" id="card-prev-btn" ${canPrev ? "" : "disabled"}>
+              ⬅️ 回上一張
+            </button>
+            <button type="button" class="btn-secondary" id="card-view-all-btn">
+              📋 看全部 ${totalMatches.toLocaleString()} 種
+            </button>
+          </div>
         </div>
       `;
 
-      document.getElementById("card-next-btn").addEventListener("click", drawRandomCard);
+      document.getElementById("card-next-btn").addEventListener("click", () => drawRandomCard(false));
+      document.getElementById("card-prev-btn").addEventListener("click", drawPrevCard);
       document.getElementById("card-fav-btn").addEventListener("click", () => toggleFav(card));
+      document.getElementById("pin-char1-btn").addEventListener("click", () => toggleLockPosition(1, card.c1.c));
+      document.getElementById("pin-char2-btn").addEventListener("click", () => toggleLockPosition(2, card.c2.c));
+      document.getElementById("card-view-all-btn").addEventListener("click", () => switchView("list"));
     }
 
     function renderListView() {
@@ -1421,7 +1633,7 @@
         state.tone1 = val;
         if (val !== 0) {
           state.lockChar1 = "";
-          document.getElementById("lock-char1").value = "";
+          syncLockInputs();
         }
         syncAllToneButtons();
         recompute();
@@ -1430,7 +1642,7 @@
         state.tone2 = val;
         if (val !== 0) {
           state.lockChar2 = "";
-          document.getElementById("lock-char2").value = "";
+          syncLockInputs();
         }
         syncAllToneButtons();
         recompute();
@@ -1440,6 +1652,27 @@
       renderToneButtons("filter-tone1", state.tone1, setTone1);
       renderToneButtons("quick-tone2", state.tone2, setTone2);
       renderToneButtons("filter-tone2", state.tone2, setTone2);
+      syncMaxStrokeButtons();
+    }
+
+    function syncMaxStrokeButtons() {
+      const setMax = (val) => {
+        state.maxStrokes = val;
+        syncMaxStrokeButtons();
+        recompute();
+      };
+      ["quick-max-strokes", "filter-max-strokes"].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = "";
+        for (const opt of MAX_STROKE_OPTIONS) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `chip-btn ${state.maxStrokes === opt.val ? "active" : ""}`;
+          btn.textContent = opt.label;
+          btn.addEventListener("click", () => setMax(opt.val));
+          el.appendChild(btn);
+        }
+      });
     }
 
     function switchView(viewName) {
@@ -1490,15 +1723,31 @@
       }
     });
 
-    document.getElementById("lock-char1").addEventListener("input", (e) => {
-      state.lockChar1 = e.target.value.trim();
-      recompute();
-    });
+    function bindLockInput(id, pos) {
+      const el = document.getElementById(id);
+      let composing = false;
+      const applyVal = () => {
+        const cleaned = Array.from(el.value.trim())[0] || "";
+        if (el.value !== cleaned) el.value = cleaned;
+        if (pos === 1) state.lockChar1 = cleaned;
+        else state.lockChar2 = cleaned;
+        syncLockInputs(el);
+        recompute();
+      };
+      el.addEventListener("compositionstart", () => { composing = true; });
+      el.addEventListener("compositionend", () => {
+        composing = false;
+        applyVal();
+      });
+      el.addEventListener("input", () => {
+        if (!composing) applyVal();
+      });
+    }
 
-    document.getElementById("lock-char2").addEventListener("input", (e) => {
-      state.lockChar2 = e.target.value.trim();
-      recompute();
-    });
+    bindLockInput("quick-lock-char1", 1);
+    bindLockInput("lock-char1", 1);
+    bindLockInput("quick-lock-char2", 2);
+    bindLockInput("lock-char2", 2);
 
     ["m", "f", "n"].forEach(g => {
       document.getElementById(`gender-${g}`).addEventListener("change", (e) => {
