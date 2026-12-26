@@ -1,0 +1,1568 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="取名抽卡" />
+  <title>姓名學五格取名抽卡系統</title>
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --surface-soft: #f0eee9;
+      --text: #1f2328;
+      --text-muted: #5f6670;
+      --border: #e2dfd7;
+      --accent: #2c5e4f;
+      --accent-soft: #e6f0ec;
+      --accent-hover: #21493d;
+      --ok: #1f7a4c;
+      --ok-bg: #e7f5ee;
+      --warn: #b45309;
+      --warn-bg: #fef3e6;
+      --heart: #c94a4a;
+      --heart-bg: #fdecec;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141618;
+        --surface: #1e2124;
+        --surface-soft: #272b30;
+        --text: #eef0f2;
+        --text-muted: #9aa2ac;
+        --border: #32373e;
+        --accent: #52a38a;
+        --accent-soft: #1d352e;
+        --accent-hover: #64b89e;
+        --ok: #5fd195;
+        --ok-bg: #193527;
+        --warn: #f6b26b;
+        --warn-bg: #3b2a17;
+        --heart: #f07575;
+        --heart-bg: #3d2020;
+        --shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .match-badge {
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 4px 0 0;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1rem;
+      min-height: 44px;
+    }
+
+    .surname-input {
+      width: 110px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .stroke-input {
+      width: 92px;
+      text-align: center;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.95rem;
+      min-height: 42px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-weight: 500;
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.95rem;
+      min-height: 44px;
+      user-select: none;
+    }
+
+    .check-item input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    /* 抽卡主卡片 */
+    .draw-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 18px 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .draw-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .char-display {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 8px 0 18px;
+    }
+
+    .char-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 78px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+    }
+
+    .char-zhuyin {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      height: 22px;
+    }
+
+    .char-big {
+      font-size: 3rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin: 2px 0;
+    }
+
+    .char-stroke {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .grids-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 14px 0 12px;
+    }
+
+    .grid-pill {
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .grid-pill.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .grid-pill.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .grid-pill .g-num {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .sancai-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .sancai-bar.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .sancai-bar.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    .draw-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn-primary,
+    .btn-heart,
+    .btn-secondary {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      min-height: 52px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:active,
+    .btn-heart:active,
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-heart {
+      background: var(--heart-bg);
+      color: var(--heart);
+      border: 1px solid var(--heart);
+    }
+
+    .btn-heart.saved {
+      background: var(--heart);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      min-height: 44px;
+      padding: 10px 14px;
+    }
+
+    /* 筆畫配對與清單 */
+    .pair-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .list-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      min-width: 44px;
+      min-height: 44px;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .icon-btn.saved {
+      background: var(--heart);
+      color: #fff;
+      border-color: var(--heart);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+
+    /* 底部導覽列 */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 4px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.96);
+      width: min(320px, calc(100vw - 40px));
+      background: rgba(25, 29, 34, 0.94);
+      color: #fff;
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.5;
+      text-align: center;
+      white-space: pre-line;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .lock-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .lock-row input {
+      width: 110px;
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .summary-tag {
+      font-size: 0.82rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>五格取名抽卡</h1>
+    <span class="match-badge" id="match-badge">計算中...</span>
+  </header>
+
+  <main>
+    <!-- 1. 抽卡頁面 -->
+    <section id="view-draw" class="view active">
+      <div class="summary-strip" id="summary-strip"></div>
+
+      <div id="draw-container"></div>
+
+      <div class="card-box">
+        <div class="section-title">
+          <span>快速切換聲調</span>
+          <button type="button" class="btn-secondary" style="min-height:34px;padding:4px 10px;font-size:0.84rem;" id="goto-filter-btn">更多條件</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div class="hint" style="margin-bottom:6px;">名字第 1 字聲調</div>
+          <div class="chip-group" id="quick-tone1"></div>
+        </div>
+        <div>
+          <div class="hint" style="margin-bottom:6px;">名字第 2 字聲調</div>
+          <div class="chip-group" id="quick-tone2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 條件設定頁面 -->
+    <section id="view-filter" class="view">
+      <div class="card-box">
+        <div class="section-title">姓氏與康熙筆畫</div>
+        <div class="row">
+          <input type="text" id="surname-input" class="surname-input" maxlength="2" value="謝" placeholder="姓氏" />
+          <label class="row" style="gap:6px;">
+            <span>康熙筆畫</span>
+            <input type="number" id="surname-strokes" class="stroke-input" min="1" max="50" value="17" />
+          </label>
+        </div>
+        <p class="hint" id="surname-hint">天格固定為 17 + 1 = 18 畫（吉）</p>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title">第 1 字聲調（可選固定字）</div>
+        <div class="chip-group" id="filter-tone1"></div>
+        <div class="lock-row">
+          <input type="text" id="lock-char1" maxlength="1" placeholder="固定第1字" />
+          <span class="hint">選填：若已決定第 1 字，可直接輸入</span>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title">第 2 字聲調（可選固定字）</div>
+        <div class="chip-group" id="filter-tone2"></div>
+        <div class="lock-row">
+          <input type="text" id="lock-char2" maxlength="1" placeholder="固定第2字" />
+          <span class="hint">選填：例如輸入「梓」或「子」</span>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title">性別風格傾向（可複選）</div>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="gender-m" checked /> 偏男</label>
+          <label class="check-item"><input type="checkbox" id="gender-f" checked /> 偏女</label>
+          <label class="check-item"><input type="checkbox" id="gender-n" checked /> 中性</label>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title">姓名學規則（自由勾選）</div>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="rule-ren" checked /> 人格吉數</label>
+          <label class="check-item"><input type="checkbox" id="rule-di" checked /> 地格吉數</label>
+          <label class="check-item"><input type="checkbox" id="rule-zong" checked /> 總格吉數</label>
+          <label class="check-item"><input type="checkbox" id="rule-wai" /> 外格吉數</label>
+          <label class="check-item"><input type="checkbox" id="rule-sancai" /> 三才相生吉配</label>
+        </div>
+        <p class="hint">註：天格由姓氏決定，系統會顯示數理吉凶但不作為淘汰條件。三才依天/人/地格個位數五行（1-2木、3-4火、5-6土、7-8金、9-0水）排除相剋。</p>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title">新增自訂字到字庫</div>
+        <div class="row">
+          <input type="text" id="add-char" maxlength="1" style="width:78px;text-align:center;" placeholder="字" />
+          <input type="number" id="add-strokes" min="1" max="40" style="width:100px;" placeholder="康熙筆畫" />
+          <input type="text" id="add-zhuyin" maxlength="6" style="width:96px;" placeholder="注音(選填)" />
+          <select id="add-tone">
+            <option value="1">第一聲</option>
+            <option value="2">第二聲</option>
+            <option value="3">第三聲</option>
+            <option value="4">第四聲</option>
+            <option value="5">輕聲</option>
+          </select>
+          <select id="add-gender">
+            <option value="n">中性</option>
+            <option value="m">偏男</option>
+            <option value="f">偏女</option>
+          </select>
+          <button type="button" class="btn-secondary" id="add-char-btn">加入字庫</button>
+        </div>
+        <p class="hint">若選擇「輕聲」，國語單字極少用於取名，可透過此處自行新增特定字。</p>
+      </div>
+    </section>
+
+    <!-- 3. 筆畫配對與瀏覽頁面 -->
+    <section id="view-list" class="view">
+      <div class="card-box">
+        <div class="section-title">
+          <span>依筆畫配對篩選</span>
+          <span class="hint" id="pair-count-label"></span>
+        </div>
+        <p class="hint" style="margin-bottom:10px;">先選一組「第1字畫數 + 第2字畫數」，再從底下挑選順眼的名字。</p>
+        <div class="pair-chips" id="pair-chips"></div>
+      </div>
+
+      <div class="card-box" id="list-results-box">
+        <div class="section-title">
+          <span id="list-title">符合名單</span>
+          <button type="button" class="btn-secondary" style="min-height:34px;padding:4px 10px;font-size:0.84rem;" id="load-more-btn">載入更多</button>
+        </div>
+        <div id="list-output"></div>
+      </div>
+    </section>
+
+    <!-- 4. 口袋名單（收藏）頁面 -->
+    <section id="view-fav" class="view">
+      <div class="card-box">
+        <div class="section-title">
+          <span>家人討論口袋名單 (<span id="fav-count">0</span>)</span>
+          <button type="button" class="btn-secondary" style="min-height:36px;padding:6px 12px;font-size:0.86rem;" id="copy-fav-btn">複製傳到 LINE</button>
+        </div>
+        <p class="hint">收藏的名字會儲存在這支手機的瀏覽器裡，點右上角即可一鍵複製給家人討論。</p>
+        <div id="fav-output" style="margin-top:10px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-view="draw">
+      <span class="nav-icon">🎴</span>
+      <span>抽卡挑選</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="filter">
+      <span class="nav-icon">⚙️</span>
+      <span>條件設定</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="list">
+      <span class="nav-icon">📋</span>
+      <span>筆畫瀏覽</span>
+    </button>
+    <button type="button" class="nav-btn" data-view="fav">
+      <span class="nav-icon">❤️</span>
+      <span>口袋名單</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 81 靈動吉數
+    const AUSPICIOUS = new Set([
+      1, 3, 5, 6, 7, 8, 11, 13, 15, 16, 17, 18,
+      21, 23, 24, 25, 29, 31, 32, 33, 35, 37, 38, 39,
+      41, 45, 47, 48, 52, 57, 61, 63, 65, 67, 68, 81
+    ]);
+
+    // 常見台灣姓氏康熙筆畫對照表
+    const SURNAME_STROKES_MAP = {
+      "陳": 16, "林": 8, "黃": 12, "張": 11, "李": 7, "王": 4, "吳": 7, "劉": 15,
+      "蔡": 17, "楊": 13, "許": 11, "鄭": 19, "謝": 17, "郭": 15, "洪": 10, "邱": 12,
+      "曾": 12, "廖": 14, "賴": 16, "徐": 10, "周": 8, "葉": 15, "蘇": 22, "莊": 13,
+      "呂": 7, "江": 7, "何": 7, "蕭": 18, "羅": 20, "高": 10, "潘": 16, "簡": 18,
+      "朱": 6, "鍾": 17, "彭": 12, "游": 13, "詹": 13, "胡": 11, "施": 9, "沈": 8,
+      "余": 7, "盧": 16, "梁": 11, "趙": 14, "顏": 18, "柯": 9, "翁": 10, "魏": 18,
+      "孫": 10, "戴": 18, "范": 15, "方": 4, "宋": 7, "鄧": 19, "杜": 7, "傅": 12,
+      "侯": 9, "曹": 11, "薛": 19, "丁": 2, "卓": 8, "阮": 12, "馬": 10, "董": 15,
+      "溫": 14, "唐": 10, "藍": 20, "石": 5, "蔣": 17, "古": 5, "紀": 9, "姚": 9,
+      "連": 14, "馮": 12, "歐": 15, "程": 12, "湯": 13, "田": 5, "康": 11, "姜": 9,
+      "白": 5, "汪": 8, "鄒": 17, "尤": 4, "巫": 7, "鐘": 20, "黎": 15, "涂": 11,
+      "龔": 22, "嚴": 20, "韓": 17, "袁": 10, "金": 8, "童": 12, "陸": 16, "夏": 10,
+      "柳": 9, "邵": 12, "錢": 16, "伍": 6, "倪": 10, "歐陽": 32, "司馬": 15
+    };
+
+    const TONES = [
+      { id: 0, label: "不限" },
+      { id: 5, label: "輕聲" },
+      { id: 1, label: "第一聲" },
+      { id: 2, label: "第二聲" },
+      { id: 3, label: "第三聲" },
+      { id: 4, label: "第四聲" }
+    ];
+
+    // 精選取名常用字庫：[字, 康熙筆畫, 聲調(1-4,5輕), 注音, 性別(m/f/n)]
+    const BASE_CHAR_DATA = [
+      // 3-4畫
+      ["子", 3, 3, "ㄗˇ", "n"], ["千", 3, 1, "ㄑㄧㄢ", "n"], ["凡", 3, 2, "ㄈㄢˊ", "n"],
+      ["予", 4, 3, "ㄩˇ", "n"], ["允", 4, 3, "ㄩㄣˇ", "n"], ["元", 4, 2, "ㄩㄢˊ", "m"],
+      ["文", 4, 2, "ㄨㄣˊ", "n"], ["方", 4, 1, "ㄈㄤ", "n"], ["心", 4, 1, "ㄒㄧㄣ", "f"],
+      ["天", 4, 1, "ㄊㄧㄢ", "m"], ["之", 4, 1, "ㄓ", "n"], ["少", 4, 4, "ㄕㄠˋ", "m"],
+      ["丹", 4, 1, "ㄉㄢ", "f"], ["月", 4, 4, "ㄩㄝˋ", "f"],
+
+      // 5-6畫
+      ["可", 5, 3, "ㄎㄜˇ", "f"], ["巧", 5, 3, "ㄑㄧㄠˇ", "f"], ["弘", 5, 2, "ㄏㄨㄥˊ", "m"],
+      ["正", 5, 4, "ㄓㄥˋ", "m"], ["永", 5, 3, "ㄩㄥˇ", "m"], ["玉", 5, 4, "ㄩˋ", "f"],
+      ["禾", 5, 2, "ㄏㄜˊ", "n"], ["立", 5, 4, "ㄌㄧˋ", "m"], ["白", 5, 2, "ㄅㄞˊ", "n"],
+      ["宇", 6, 3, "ㄩˇ", "m"], ["安", 6, 1, "ㄢ", "n"], ["行", 6, 2, "ㄒㄧㄥˊ", "m"],
+      ["亦", 6, 4, "ㄧˋ", "n"], ["存", 6, 2, "ㄘㄨㄣˊ", "m"], ["光", 6, 1, "ㄍㄨㄤ", "m"],
+      ["全", 6, 2, "ㄑㄩㄢˊ", "m"], ["羽", 6, 3, "ㄩˇ", "n"], ["如", 6, 2, "ㄖㄨˊ", "f"],
+      ["好", 6, 3, "ㄏㄠˇ", "f"], ["年", 6, 2, "ㄋㄧㄢˊ", "n"], ["米", 6, 3, "ㄇㄧˇ", "f"],
+      ["衣", 6, 1, "ㄧ", "f"], ["西", 6, 1, "ㄒㄧ", "n"], ["竹", 6, 2, "ㄓㄨˊ", "n"],
+
+      // 7畫
+      ["辰", 7, 2, "ㄔㄣˊ", "m"], ["希", 7, 1, "ㄒㄧ", "n"], ["宏", 7, 2, "ㄏㄨㄥˊ", "m"],
+      ["序", 7, 4, "ㄒㄩˋ", "m"], ["言", 7, 2, "ㄧㄢˊ", "n"], ["君", 7, 1, "ㄐㄩㄣ", "n"],
+      ["廷", 7, 2, "ㄊㄧㄥˊ", "m"], ["志", 7, 4, "ㄓˋ", "m"], ["成", 7, 2, "ㄔㄥˊ", "m"],
+      ["彤", 7, 2, "ㄊㄨㄥˊ", "f"], ["妙", 7, 4, "ㄇㄧㄠˋ", "f"], ["妍", 7, 2, "ㄧㄢˊ", "f"],
+      ["妤", 7, 2, "ㄩˊ", "f"], ["岑", 7, 2, "ㄘㄣˊ", "f"], ["初", 7, 1, "ㄔㄨ", "n"],
+      ["佑", 7, 4, "ㄧㄡˋ", "m"], ["均", 7, 1, "ㄐㄩㄣ", "n"], ["孝", 7, 4, "ㄒㄧㄠˋ", "m"],
+
+      // 8畫
+      ["承", 8, 2, "ㄔㄥˊ", "m"], ["明", 8, 2, "ㄇㄧㄥˊ", "n"], ["林", 8, 2, "ㄌㄧㄣˊ", "n"],
+      ["知", 8, 1, "ㄓ", "n"], ["秉", 8, 3, "ㄅㄧㄥˇ", "m"], ["青", 8, 1, "ㄑㄧㄥ", "n"],
+      ["佳", 8, 1, "ㄐㄧㄚ", "f"], ["欣", 8, 1, "ㄒㄧㄣ", "f"], ["宜", 8, 2, "ㄧˊ", "f"],
+      ["依", 8, 1, "ㄧ", "f"], ["宛", 8, 3, "ㄨㄢˇ", "f"], ["昕", 8, 1, "ㄒㄧㄣ", "n"],
+      ["昊", 8, 4, "ㄏㄠˋ", "m"], ["昇", 8, 1, "ㄕㄥ", "m"], ["東", 8, 1, "ㄉㄨㄥ", "m"],
+      ["牧", 8, 4, "ㄇㄨˋ", "m"], ["和", 8, 2, "ㄏㄜˊ", "n"], ["尚", 8, 4, "ㄕㄤˋ", "m"],
+      ["季", 8, 4, "ㄐㄧˋ", "n"], ["念", 8, 4, "ㄋㄧㄢˋ", "f"], ["雨", 8, 3, "ㄩˇ", "f"],
+      ["沐", 8, 4, "ㄇㄨˋ", "n"], ["沛", 8, 4, "ㄆㄟˋ", "f"], ["沁", 8, 4, "ㄑㄧㄣˋ", "f"],
+
+      // 9畫
+      ["籽", 9, 3, "ㄗˇ", "n"], ["品", 9, 3, "ㄆㄧㄣˇ", "n"], ["思", 9, 1, "ㄙ", "f"],
+      ["柔", 9, 2, "ㄖㄡˊ", "f"], ["映", 9, 4, "ㄧㄥˋ", "f"], ["星", 9, 1, "ㄒㄧㄥ", "n"],
+      ["春", 9, 1, "ㄔㄨㄣ", "n"], ["柏", 9, 2, "ㄅㄛˊ", "m"], ["泉", 9, 2, "ㄑㄩㄢˊ", "m"],
+      ["洋", 10, 2, "ㄧㄤˊ", "m"], ["盈", 9, 2, "ㄧㄥˊ", "f"], ["秋", 9, 1, "ㄑㄧㄡ", "f"],
+      ["科", 9, 1, "ㄎㄜ", "m"], ["美", 9, 3, "ㄇㄟˇ", "f"], ["羿", 9, 4, "ㄧˋ", "m"],
+      ["亮", 9, 4, "ㄌㄧㄤˋ", "m"], ["信", 9, 4, "ㄒㄧㄣˋ", "m"], ["俊", 9, 4, "ㄐㄩㄣˋ", "m"],
+      ["冠", 9, 4, "ㄍㄨㄢˋ", "m"], ["則", 9, 2, "ㄗㄜˊ", "m"], ["南", 9, 2, "ㄋㄢˊ", "n"],
+      ["厚", 9, 4, "ㄏㄡˋ", "m"], ["姿", 9, 1, "ㄗ", "f"], ["威", 9, 1, "ㄨㄟ", "m"],
+      ["宥", 9, 4, "ㄧㄡˋ", "n"], ["宣", 9, 1, "ㄒㄩㄢ", "n"], ["彥", 9, 4, "ㄧㄢˋ", "m"],
+      ["律", 9, 4, "ㄌㄩˋ", "m"], ["恬", 10, 2, "ㄊㄧㄢˊ", "f"], ["昱", 9, 4, "ㄩˋ", "n"],
+      ["政", 9, 4, "ㄓㄥˋ", "m"], ["昭", 9, 1, "ㄓㄠ", "n"], ["建", 9, 4, "ㄐㄧㄢˋ", "m"],
+
+      // 10畫
+      ["倫", 10, 2, "ㄌㄨㄣˊ", "m"], ["修", 10, 1, "ㄒㄧㄡ", "m"], ["家", 10, 1, "ㄐㄧㄚ", "n"],
+      ["宸", 10, 2, "ㄔㄣˊ", "n"], ["容", 10, 2, "ㄖㄨㄥˊ", "f"], ["展", 10, 3, "ㄓㄢˇ", "m"],
+      ["峰", 10, 1, "ㄈㄥ", "m"], ["庭", 10, 2, "ㄊㄧㄥˊ", "n"], ["恩", 10, 1, "ㄣ", "n"],
+      ["書", 10, 1, "ㄕㄨ", "n"], ["朗", 11, 3, "ㄌㄤˇ", "m"], ["桂", 10, 4, "ㄍㄨㄟˋ", "f"],
+      ["桐", 10, 2, "ㄊㄨㄥˊ", "f"], ["桓", 10, 2, "ㄏㄨㄢˊ", "m"], ["哲", 10, 2, "ㄓㄜˊ", "m"],
+      ["夏", 10, 4, "ㄒㄧㄚˋ", "f"], ["娜", 10, 4, "ㄋㄚˋ", "f"], ["純", 10, 2, "ㄔㄨㄣˊ", "f"],
+      ["素", 10, 4, "ㄙㄨˋ", "f"], ["耘", 10, 2, "ㄩㄣˊ", "f"], ["航", 10, 2, "ㄏㄤˊ", "m"],
+      ["軒", 10, 1, "ㄒㄩㄢ", "m"], ["晉", 10, 4, "ㄐㄧㄣˋ", "m"], ["時", 10, 2, "ㄕˊ", "n"],
+      ["晏", 10, 4, "ㄧㄢˋ", "n"], ["真", 10, 1, "ㄓㄣ", "f"], ["益", 10, 4, "ㄧˋ", "m"],
+      ["祐", 10, 4, "ㄧㄡˋ", "m"], ["致", 10, 4, "ㄓˋ", "n"], ["芳", 10, 1, "ㄈㄤ", "f"],
+      ["芸", 10, 2, "ㄩㄣˊ", "f"], ["芷", 10, 3, "ㄓˇ", "f"], ["芮", 10, 4, "ㄖㄨㄟˋ", "f"],
+      ["育", 10, 4, "ㄩˋ", "n"], ["津", 10, 1, "ㄐㄧㄣ", "n"], ["洛", 10, 4, "ㄌㄨㄛˋ", "n"],
+
+      // 11畫
+      ["梓", 11, 3, "ㄗˇ", "n"], ["晨", 11, 2, "ㄔㄣˊ", "n"], ["涵", 12, 2, "ㄏㄢˊ", "f"],
+      ["唯", 11, 2, "ㄨㄟˊ", "n"], ["啟", 11, 3, "ㄑㄧˇ", "m"], ["國", 11, 2, "ㄍㄨㄛˊ", "m"],
+      ["培", 11, 2, "ㄆㄟˊ", "m"], ["婕", 11, 2, "ㄐㄧㄝˊ", "f"], ["婉", 11, 3, "ㄨㄢˇ", "f"],
+      ["康", 11, 1, "ㄎㄤ", "m"], ["庸", 11, 1, "ㄩㄥ", "m"], ["悠", 11, 1, "ㄧㄡ", "f"],
+      ["悅", 11, 4, "ㄩㄝˋ", "f"], ["敏", 11, 3, "ㄇㄧㄣˇ", "f"], ["望", 11, 4, "ㄨㄤˋ", "m"],
+      ["梧", 11, 2, "ㄨˊ", "n"], ["梁", 11, 2, "ㄌㄧㄤˊ", "m"], ["彬", 11, 1, "ㄅㄧㄣ", "m"],
+      ["彩", 11, 3, "ㄘㄞˇ", "f"], ["得", 11, 2, "ㄉㄜˊ", "m"], ["從", 11, 2, "ㄘㄨㄥˊ", "n"],
+      ["清", 12, 1, "ㄑㄧㄥ", "n"], ["深", 12, 1, "ㄕㄣ", "n"], ["淳", 12, 2, "ㄔㄨㄣˊ", "n"],
+      ["添", 12, 1, "ㄊㄧㄢ", "m"], ["理", 12, 3, "ㄌㄧˇ", "n"], ["琳", 13, 2, "ㄌㄧㄣˊ", "f"],
+      ["琦", 13, 2, "ㄑㄧˊ", "f"], ["琪", 13, 2, "ㄑㄧˊ", "f"], ["盛", 12, 4, "ㄕㄥˋ", "m"],
+      ["祥", 11, 2, "ㄒㄧㄤˊ", "m"], ["章", 11, 1, "ㄓㄤ", "m"], ["紹", 11, 4, "ㄕㄠˋ", "m"],
+      ["翊", 11, 4, "ㄧˋ", "m"], ["若", 11, 4, "ㄖㄨㄛˋ", "f"], ["英", 11, 1, "ㄧㄥ", "n"],
+      ["茂", 11, 4, "ㄇㄠˋ", "m"], ["茉", 11, 4, "ㄇㄛˋ", "f"], ["雪", 11, 3, "ㄒㄩㄝˇ", "f"],
+      ["偉", 11, 3, "ㄨㄟˇ", "m"], ["健", 11, 4, "ㄐㄧㄢˋ", "m"], ["崇", 11, 2, "ㄔㄨㄥˊ", "m"],
+      ["常", 11, 2, "ㄔㄤˊ", "m"], ["浩", 11, 4, "ㄏㄠˋ", "m"], ["海", 11, 3, "ㄏㄞˇ", "m"],
+
+      // 12畫
+      ["博", 12, 2, "ㄅㄛˊ", "m"], ["景", 12, 3, "ㄐㄧㄥˇ", "n"], ["翔", 12, 2, "ㄒㄧㄤˊ", "m"],
+      ["然", 12, 2, "ㄖㄢˊ", "n"], ["惟", 12, 2, "ㄨㄟˊ", "n"], ["凱", 12, 3, "ㄎㄞˇ", "m"],
+      ["傑", 12, 2, "ㄐㄧㄝˊ", "m"], ["善", 12, 4, "ㄕㄢˋ", "n"], ["喬", 12, 2, "ㄑㄧㄠˊ", "n"],
+      ["堯", 12, 2, "ㄧㄠˊ", "m"], ["婷", 12, 2, "ㄊㄧㄥˊ", "f"], ["媛", 12, 2, "ㄩㄢˊ", "f"],
+      ["富", 12, 4, "ㄈㄨˋ", "m"], ["嵐", 12, 2, "ㄌㄢˊ", "f"], ["揚", 13, 2, "ㄧㄤˊ", "m"],
+      ["晴", 12, 2, "ㄑㄧㄥˊ", "f"], ["智", 12, 4, "ㄓˋ", "m"], ["晶", 12, 1, "ㄐㄧㄥ", "f"],
+      ["森", 12, 1, "ㄙㄣ", "m"], ["棠", 12, 2, "ㄊㄤˊ", "f"], ["植", 12, 2, "ㄓˊ", "m"],
+      ["硯", 12, 4, "ㄧㄢˋ", "m"], ["程", 12, 2, "ㄔㄥˊ", "m"], ["童", 12, 2, "ㄊㄨㄥˊ", "n"],
+      ["舒", 12, 1, "ㄕㄨ", "f"], ["華", 14, 2, "ㄏㄨㄚˊ", "n"], ["雅", 12, 3, "ㄧㄚˇ", "f"],
+      ["雲", 12, 2, "ㄩㄣˊ", "f"], ["順", 12, 4, "ㄕㄨㄣˋ", "m"], ["惠", 12, 4, "ㄏㄨㄟˋ", "f"],
+      ["賀", 12, 4, "ㄏㄜˋ", "m"], ["鈞", 12, 1, "ㄐㄩㄣ", "m"], ["開", 12, 1, "ㄎㄞ", "m"],
+      ["雯", 12, 2, "ㄨㄣˊ", "f"], ["茹", 12, 2, "ㄖㄨˊ", "f"], ["茵", 12, 1, "ㄧㄣ", "f"],
+      ["茗", 12, 2, "ㄇㄧㄥˊ", "f"], ["茜", 12, 4, "ㄑㄧㄢˋ", "f"], ["淵", 12, 1, "ㄩㄢ", "m"],
+
+      // 13畫
+      ["傳", 13, 2, "ㄔㄨㄢˊ", "m"], ["勤", 13, 2, "ㄑㄧㄣˊ", "n"], ["圓", 13, 2, "ㄩㄢˊ", "f"],
+      ["聖", 13, 4, "ㄕㄥˋ", "m"], ["微", 13, 2, "ㄨㄟˊ", "f"], ["意", 13, 4, "ㄧˋ", "n"],
+      ["愛", 13, 4, "ㄞˋ", "f"], ["新", 13, 1, "ㄒㄧㄣ", "n"], ["暉", 13, 1, "ㄏㄨㄟ", "m"],
+      ["暄", 13, 1, "ㄒㄩㄢ", "f"], ["暖", 13, 3, "ㄋㄨㄢˇ", "f"], ["楷", 13, 3, "ㄎㄞˇ", "m"],
+      ["業", 13, 4, "ㄧㄝˋ", "m"], ["楓", 13, 1, "ㄈㄥ", "n"], ["榆", 13, 2, "ㄩˊ", "n"],
+      ["楚", 13, 3, "ㄔㄨˇ", "n"], ["熙", 13, 1, "ㄒㄧ", "n"], ["筠", 13, 2, "ㄩㄣˊ", "f"],
+      ["經", 13, 1, "ㄐㄧㄥ", "m"], ["義", 13, 4, "ㄧˋ", "m"], ["群", 13, 2, "ㄑㄩㄣˊ", "m"],
+      ["詩", 13, 1, "ㄕ", "f"], ["誠", 14, 2, "ㄔㄥˊ", "m"], ["豐", 18, 1, "ㄈㄥ", "m"],
+      ["鈺", 13, 4, "ㄩˋ", "f"], ["靖", 13, 4, "ㄐㄧㄥˋ", "n"], ["雷", 13, 2, "ㄌㄟˊ", "m"],
+      ["鼎", 13, 3, "ㄉㄧㄥˇ", "m"], ["敬", 13, 4, "ㄐㄧㄥˋ", "m"], ["源", 14, 2, "ㄩㄢˊ", "m"],
+      ["溪", 14, 1, "ㄒㄧ", "f"], ["溫", 14, 1, "ㄨㄣ", "n"], ["瑜", 14, 2, "ㄩˊ", "f"],
+      ["瑞", 14, 4, "ㄖㄨㄟˋ", "n"], ["瑛", 14, 1, "ㄧㄥ", "f"], ["萱", 15, 1, "ㄒㄩㄢ", "f"],
+
+      // 14畫
+      ["嘉", 14, 1, "ㄐㄧㄚ", "n"], ["睿", 14, 4, "ㄖㄨㄟˋ", "m"], ["齊", 14, 2, "ㄑㄧˊ", "m"],
+      ["榮", 14, 2, "ㄖㄨㄥˊ", "m"], ["暢", 14, 4, "ㄔㄤˋ", "n"], ["寧", 14, 2, "ㄋㄧㄥˊ", "n"],
+      ["實", 14, 2, "ㄕˊ", "m"], ["彰", 14, 1, "ㄓㄤ", "m"], ["慈", 14, 2, "ㄘˊ", "f"],
+      ["碩", 14, 4, "ㄕㄨㄛˋ", "m"], ["福", 14, 2, "ㄈㄨˊ", "m"], ["端", 14, 1, "ㄉㄨㄢ", "n"],
+      ["維", 14, 2, "ㄨㄟˊ", "m"], ["綺", 14, 3, "ㄑㄧˇ", "f"], ["語", 14, 3, "ㄩˇ", "f"],
+      ["豪", 14, 2, "ㄏㄠˊ", "m"], ["銘", 14, 2, "ㄇㄧㄥˊ", "m"], ["鳴", 14, 2, "ㄇㄧㄥˊ", "m"],
+      ["鳳", 14, 4, "ㄈㄥˋ", "f"], ["嫣", 14, 1, "ㄧㄢ", "f"], ["夢", 14, 4, "ㄇㄥˋ", "f"],
+      ["爾", 14, 3, "ㄦˇ", "n"], ["禎", 14, 1, "ㄓㄣ", "n"], ["菲", 14, 1, "ㄈㄟ", "f"],
+      ["萌", 14, 2, "ㄇㄥˊ", "f"], ["菱", 14, 2, "ㄌㄧㄥˊ", "f"], ["萍", 14, 2, "ㄆㄧㄥˊ", "f"],
+
+      // 15畫
+      ["樂", 15, 4, "ㄌㄜˋ", "n"], ["德", 15, 2, "ㄉㄜˊ", "m"], ["毅", 15, 4, "ㄧˋ", "m"],
+      ["輝", 15, 1, "ㄏㄨㄟ", "m"], ["寬", 15, 1, "ㄎㄨㄢ", "m"], ["億", 15, 4, "ㄧˋ", "m"],
+      ["儀", 15, 2, "ㄧˊ", "f"], ["墨", 15, 4, "ㄇㄛˋ", "m"], ["嫻", 15, 2, "ㄒㄧㄢˊ", "f"],
+      ["慶", 15, 4, "ㄑㄧㄥˋ", "m"], ["慧", 15, 4, "ㄏㄨㄟˋ", "f"], ["慕", 15, 4, "ㄇㄨˋ", "n"],
+      ["標", 15, 1, "ㄅㄧㄠ", "m"], ["潔", 16, 2, "ㄐㄧㄝˊ", "f"], ["潤", 16, 4, "ㄖㄨㄣˋ", "n"],
+      ["澄", 16, 2, "ㄔㄥˊ", "n"], ["璇", 16, 2, "ㄒㄩㄢˊ", "f"], ["瑾", 16, 3, "ㄐㄧㄣˇ", "f"],
+      ["緯", 15, 3, "ㄨㄟˇ", "m"], ["緣", 15, 2, "ㄩㄢˊ", "f"], ["翩", 15, 1, "ㄆㄧㄢ", "f"],
+      ["賢", 15, 2, "ㄒㄧㄢˊ", "m"], ["賦", 15, 4, "ㄈㄨˋ", "m"], ["逸", 15, 4, "ㄧˋ", "n"],
+      ["震", 15, 4, "ㄓㄣˋ", "m"], ["霄", 15, 1, "ㄒㄧㄠ", "m"], ["養", 15, 3, "ㄧㄤˇ", "n"],
+      ["瑤", 15, 2, "ㄧㄠˊ", "f"], ["瑩", 15, 2, "ㄧㄥˊ", "f"], ["鋒", 15, 1, "ㄈㄥ", "m"],
+
+      // 16-18畫
+      ["學", 16, 2, "ㄒㄩㄝˊ", "m"], ["融", 16, 2, "ㄖㄨㄥˊ", "n"], ["霖", 16, 2, "ㄌㄧㄣˊ", "m"],
+      ["儒", 16, 2, "ㄖㄨˊ", "m"], ["凝", 16, 2, "ㄋㄧㄥˊ", "f"], ["憲", 16, 4, "ㄒㄧㄢˋ", "m"],
+      ["曉", 16, 3, "ㄒㄧㄠˇ", "f"], ["樺", 16, 4, "ㄏㄨㄚˋ", "n"], ["臻", 16, 1, "ㄓㄣ", "f"],
+      ["興", 16, 1, "ㄒㄧㄥ", "m"], ["諾", 16, 4, "ㄋㄨㄛˋ", "n"], ["錦", 16, 3, "ㄐㄧㄣˇ", "n"],
+      ["靜", 16, 4, "ㄐㄧㄥˋ", "f"], ["穎", 16, 3, "ㄧㄥˇ", "f"], ["蓉", 16, 2, "ㄖㄨㄥˊ", "f"],
+      ["蓁", 16, 1, "ㄓㄣ", "f"], ["澤", 17, 2, "ㄗㄜˊ", "m"], ["謙", 17, 1, "ㄑㄧㄢ", "m"],
+      ["優", 17, 1, "ㄧㄡ", "n"], ["勵", 17, 4, "ㄌㄧˋ", "m"], ["徽", 17, 1, "ㄏㄨㄟ", "n"],
+      ["燦", 17, 4, "ㄘㄢˋ", "m"], ["環", 18, 2, "ㄏㄨㄢˊ", "f"], ["鴻", 17, 2, "ㄏㄨㄥˊ", "m"],
+      ["聰", 17, 1, "ㄘㄨㄥ", "m"], ["聲", 17, 1, "ㄕㄥ", "m"], ["聯", 17, 2, "ㄌㄧㄢˊ", "m"],
+      ["遠", 17, 3, "ㄩㄢˇ", "m"], ["駿", 17, 4, "ㄐㄩㄣˋ", "m"], ["黛", 17, 4, "ㄉㄞˋ", "f"],
+      ["禮", 18, 3, "ㄌㄧˇ", "m"], ["簡", 18, 3, "ㄐㄧㄢˇ", "n"], ["織", 18, 1, "ㄓ", "f"],
+      ["雙", 18, 1, "ㄕㄨㄤ", "f"], ["馥", 18, 4, "ㄈㄨˋ", "f"], ["顏", 18, 2, "ㄧㄢˊ", "f"],
+      ["韻", 19, 4, "ㄩㄣˋ", "f"], ["薇", 19, 2, "ㄨㄟˊ", "f"], ["蕾", 19, 3, "ㄌㄟˇ", "f"],
+      ["耀", 20, 4, "ㄧㄠˋ", "m"], ["曦", 20, 1, "ㄒㄧ", "n"], ["馨", 20, 1, "ㄒㄧㄣ", "f"]
+    ];
+
+    const STORAGE_FAV_KEY = "naming_system_favorites_v1";
+    const STORAGE_CUSTOM_KEY = "naming_system_custom_chars_v1";
+
+    let customChars = loadJSON(STORAGE_CUSTOM_KEY, []);
+    let favorites = loadJSON(STORAGE_FAV_KEY, []);
+
+    const state = {
+      surname: "謝",
+      surnameStrokes: 17,
+      tone1: 0,
+      tone2: 0,
+      lockChar1: "",
+      lockChar2: "",
+      genders: { m: true, f: true, n: true },
+      rules: { ren: true, di: true, zong: true, wai: false, sancai: false },
+      activeView: "draw",
+      selectedPairKey: "all",
+      listLimit: 60,
+      currentCard: null
+    };
+
+    let cachedPairs = [];
+    let totalMatches = 0;
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        // 忽略無痕模式儲存限制
+      }
+    }
+
+    function getAllChars() {
+      const map = new Map();
+      for (const [c, s, t, z, g] of BASE_CHAR_DATA) {
+        map.set(c, { c, s, t, z, g });
+      }
+      for (const item of customChars) {
+        map.set(item.c, item);
+      }
+      return Array.from(map.values());
+    }
+
+    function normalizeGridNum(n) {
+      if (n <= 81) return n;
+      return ((n - 1) % 80) + 1;
+    }
+
+    function isAuspicious(n) {
+      return AUSPICIOUS.has(normalizeGridNum(n));
+    }
+
+    function getElement(n) {
+      const d = n % 10;
+      if (d === 1 || d === 2) return "木";
+      if (d === 3 || d === 4) return "火";
+      if (d === 5 || d === 6) return "土";
+      if (d === 7 || d === 8) return "金";
+      return "水";
+    }
+
+    function isHarmonic(e1, e2) {
+      if (e1 === e2) return true;
+      const gen = { "木": "火", "火": "土", "土": "金", "金": "水", "水": "木" };
+      return gen[e1] === e2 || gen[e2] === e1;
+    }
+
+    function calcGrids(surname, surnameStrokes, s1, s2) {
+      let tian, ren, di, wai, zong;
+      if (surname.length === 2) {
+        const c1 = SURNAME_STROKES_MAP[surname[0]] || Math.floor(surnameStrokes / 2);
+        const c2 = SURNAME_STROKES_MAP[surname[1]] || (surnameStrokes - c1);
+        tian = c1 + c2;
+        ren = c2 + s1;
+        di = s1 + s2;
+        wai = c1 + s2;
+        zong = c1 + c2 + s1 + s2;
+      } else {
+        tian = surnameStrokes + 1;
+        ren = surnameStrokes + s1;
+        di = s1 + s2;
+        wai = s2 + 1;
+        zong = surnameStrokes + s1 + s2;
+      }
+
+      const eTian = getElement(tian);
+      const eRen = getElement(ren);
+      const eDi = getElement(di);
+      const sancaiOk = isHarmonic(eTian, eRen) && isHarmonic(eRen, eDi);
+
+      return {
+        tian, ren, di, wai, zong,
+        tianOk: isAuspicious(tian),
+        renOk: isAuspicious(ren),
+        diOk: isAuspicious(di),
+        waiOk: isAuspicious(wai),
+        zongOk: isAuspicious(zong),
+        sancai: `${eTian}・${eRen}・${eDi}`,
+        sancaiOk
+      };
+    }
+
+    function filterCharPool(allChars, tone, lockChar) {
+      if (lockChar) {
+        const found = allChars.find(x => x.c === lockChar);
+        if (found) return [found];
+        const fallbackStroke = SURNAME_STROKES_MAP[lockChar];
+        if (fallbackStroke) {
+          return [{ c: lockChar, s: fallbackStroke, t: 0, z: "", g: "n" }];
+        }
+        return [];
+      }
+      return allChars.filter(ch => {
+        if (tone !== 0 && ch.t !== tone) return false;
+        if (!state.genders[ch.g]) return false;
+        return true;
+      });
+    }
+
+    function recompute() {
+      const allChars = getAllChars();
+      const pool1 = filterCharPool(allChars, state.tone1, state.lockChar1);
+      const pool2 = filterCharPool(allChars, state.tone2, state.lockChar2);
+
+      const byStroke1 = new Map();
+      for (const ch of pool1) {
+        if (!byStroke1.has(ch.s)) byStroke1.set(ch.s, []);
+        byStroke1.get(ch.s).push(ch);
+      }
+
+      const byStroke2 = new Map();
+      for (const ch of pool2) {
+        if (!byStroke2.has(ch.s)) byStroke2.set(ch.s, []);
+        byStroke2.get(ch.s).push(ch);
+      }
+
+      const pairs = [];
+      let total = 0;
+
+      const s1Keys = Array.from(byStroke1.keys()).sort((a, b) => a - b);
+      const s2Keys = Array.from(byStroke2.keys()).sort((a, b) => a - b);
+
+      for (const s1 of s1Keys) {
+        for (const s2 of s2Keys) {
+          const g = calcGrids(state.surname, state.surnameStrokes, s1, s2);
+          if (state.rules.ren && !g.renOk) continue;
+          if (state.rules.di && !g.diOk) continue;
+          if (state.rules.zong && !g.zongOk) continue;
+          if (state.rules.wai && !g.waiOk) continue;
+          if (state.rules.sancai && !g.sancaiOk) continue;
+
+          const c1List = byStroke1.get(s1);
+          const c2List = byStroke2.get(s2);
+          // 排除兩字完全相同
+          let count = 0;
+          for (const a of c1List) {
+            for (const b of c2List) {
+              if (a.c !== b.c) count++;
+            }
+          }
+          if (count === 0) continue;
+
+          pairs.push({
+            key: `${s1}-${s2}`,
+            s1,
+            s2,
+            grids: g,
+            c1List,
+            c2List,
+            count
+          });
+          total += count;
+        }
+      }
+
+      cachedPairs = pairs;
+      totalMatches = total;
+
+      if (state.selectedPairKey !== "all" && !pairs.some(p => p.key === state.selectedPairKey)) {
+        state.selectedPairKey = "all";
+      }
+
+      updateHeaderAndSummary();
+      drawRandomCard();
+      renderListView();
+      renderFavView();
+    }
+
+    function toneLabel(id) {
+      const found = TONES.find(t => t.id === id);
+      return found ? found.label : "不限";
+    }
+
+    function updateHeaderAndSummary() {
+      const badge = document.getElementById("match-badge");
+      badge.textContent = `符合 ${totalMatches.toLocaleString()} 組`;
+
+      const tian = state.surname.length === 2 ? state.surnameStrokes : state.surnameStrokes + 1;
+      const tianStr = state.surname.length === 2
+        ? `複姓天格為 ${tian} 畫（${isAuspicious(tian) ? "吉" : "平凶"}）`
+        : `天格固定為 ${state.surnameStrokes} + 1 = ${tian} 畫（${isAuspicious(tian) ? "吉" : "平凶"}）`;
+      document.getElementById("surname-hint").textContent = tianStr;
+
+      const strip = document.getElementById("summary-strip");
+      const tags = [
+        `姓：${state.surname} (${state.surnameStrokes}畫)`,
+        `第1字：${state.lockChar1 ? `固定「${state.lockChar1}」` : toneLabel(state.tone1)}`,
+        `第2字：${state.lockChar2 ? `固定「${state.lockChar2}」` : toneLabel(state.tone2)}`
+      ];
+
+      const gLabels = [];
+      if (state.genders.m) gLabels.push("男");
+      if (state.genders.f) gLabels.push("女");
+      if (state.genders.n) gLabels.push("中性");
+      tags.push(`風格：${gLabels.join("/") || "無"}`);
+
+      if (state.rules.wai) tags.push("外格吉");
+      if (state.rules.sancai) tags.push("三才吉");
+
+      strip.innerHTML = tags.map(t => `<span class="summary-tag">${t}</span>`).join("");
+    }
+
+    function pickRandomCandidate() {
+      if (totalMatches === 0) return null;
+      // 依每個筆畫配對的權重隨機抽一個配對
+      let r = Math.floor(Math.random() * totalMatches);
+      let chosenPair = cachedPairs[0];
+      for (const p of cachedPairs) {
+        if (r < p.count) {
+          chosenPair = p;
+          break;
+        }
+        r -= p.count;
+      }
+
+      for (let tries = 0; tries < 20; tries++) {
+        const c1 = chosenPair.c1List[Math.floor(Math.random() * chosenPair.c1List.length)];
+        const c2 = chosenPair.c2List[Math.floor(Math.random() * chosenPair.c2List.length)];
+        if (c1.c !== c2.c) {
+          return {
+            fullName: `${state.surname}${c1.c}${c2.c}`,
+            surname: state.surname,
+            surnameStrokes: state.surnameStrokes,
+            c1,
+            c2,
+            grids: chosenPair.grids
+          };
+        }
+      }
+      return null;
+    }
+
+    function isFav(fullName) {
+      return favorites.some(f => f.fullName === fullName);
+    }
+
+    async function copyToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {
+          // 改用相容方案（如 LINE 內建瀏覽器）
+        }
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    async function toggleFav(candidate) {
+      if (!candidate) return;
+      const idx = favorites.findIndex(f => f.fullName === candidate.fullName);
+      if (idx >= 0) {
+        favorites.splice(idx, 1);
+        showToast(`已移出「${candidate.fullName}」`);
+      } else {
+        favorites.unshift({
+          fullName: candidate.fullName,
+          zhuyin: `${candidate.c1.z || ""} ${candidate.c2.z || ""}`.trim(),
+          strokes: `${candidate.surnameStrokes}-${candidate.c1.s}-${candidate.c2.s}`,
+          gridsSummary: `人${candidate.grids.ren} 地${candidate.grids.di} 外${candidate.grids.wai} 總${candidate.grids.zong} (${candidate.grids.sancai})`
+        });
+        const copied = await copyToClipboard(candidate.fullName);
+        if (copied) {
+          showToast(`名字「${candidate.fullName}」已複製\n可直接貼到 LINE 對話`, 2000);
+        } else {
+          showToast(`已加入口袋名單：「${candidate.fullName}」`, 2000);
+        }
+      }
+      saveJSON(STORAGE_FAV_KEY, favorites);
+      renderCurrentCard();
+      renderListView();
+      renderFavView();
+    }
+
+    function drawRandomCard() {
+      state.currentCard = pickRandomCandidate();
+      renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      const container = document.getElementById("draw-container");
+      const card = state.currentCard;
+
+      if (!card) {
+        let extraHint = "可嘗試放寬「條件設定」裡的聲調、性別或姓名學勾選條件。";
+        if (state.tone1 === 5 || state.tone2 === 5) {
+          extraHint = "國語單字中幾乎沒有適合取名的輕聲字，請改選 1～4 聲，或到「條件設定」最下方手動新增自訂字。";
+        } else if (state.lockChar1 || state.lockChar2) {
+          extraHint = "你輸入的固定字目前不在內建字庫中，或筆畫與勾選條件衝突；可到「條件設定」最下方將該字加入字庫。";
+        }
+        container.innerHTML = `
+          <div class="draw-card">
+            <div class="empty-state">
+              <div style="font-size:1.1rem;font-weight:700;margin-bottom:6px;">目前條件下沒有符合的組合</div>
+              <div>${extraHint}</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const g = card.grids;
+      const saved = isFav(card.fullName);
+
+      container.innerHTML = `
+        <div class="draw-card">
+          <div class="draw-meta-top">
+            <span>康熙筆畫：${card.surnameStrokes} + ${card.c1.s} + ${card.c2.s}</span>
+            <span>共 ${cachedPairs.length} 組吉畫配對</span>
+          </div>
+
+          <div class="char-display">
+            <div class="char-col">
+              <div class="char-zhuyin">姓</div>
+              <div class="char-big">${card.surname}</div>
+              <div class="char-stroke">${card.surnameStrokes} 畫</div>
+            </div>
+            <div class="char-col">
+              <div class="char-zhuyin">${card.c1.z || toneLabel(card.c1.t)}</div>
+              <div class="char-big">${card.c1.c}</div>
+              <div class="char-stroke">${card.c1.s} 畫</div>
+            </div>
+            <div class="char-col">
+              <div class="char-zhuyin">${card.c2.z || toneLabel(card.c2.t)}</div>
+              <div class="char-big">${card.c2.c}</div>
+              <div class="char-stroke">${card.c2.s} 畫</div>
+            </div>
+          </div>
+
+          <div class="grids-row">
+            <div class="grid-pill ${g.tianOk ? "ok" : "warn"}">
+              <span>天格</span>
+              <span class="g-num">${g.tian}</span>
+              <span>${g.tianOk ? "吉" : "平凶"}</span>
+            </div>
+            <div class="grid-pill ${g.renOk ? "ok" : "warn"}">
+              <span>人格</span>
+              <span class="g-num">${g.ren}</span>
+              <span>${g.renOk ? "吉" : "平凶"}</span>
+            </div>
+            <div class="grid-pill ${g.diOk ? "ok" : "warn"}">
+              <span>地格</span>
+              <span class="g-num">${g.di}</span>
+              <span>${g.diOk ? "吉" : "平凶"}</span>
+            </div>
+            <div class="grid-pill ${g.waiOk ? "ok" : "warn"}">
+              <span>外格</span>
+              <span class="g-num">${g.wai}</span>
+              <span>${g.waiOk ? "吉" : "平凶"}</span>
+            </div>
+            <div class="grid-pill ${g.zongOk ? "ok" : "warn"}">
+              <span>總格</span>
+              <span class="g-num">${g.zong}</span>
+              <span>${g.zongOk ? "吉" : "平凶"}</span>
+            </div>
+          </div>
+
+          <div class="sancai-bar ${g.sancaiOk ? "ok" : "warn"}">
+            三才五行：${g.sancai}（${g.sancaiOk ? "相生和諧" : "有相剋"}）
+          </div>
+
+          <div class="draw-actions">
+            <button type="button" class="btn-heart ${saved ? "saved" : ""}" id="card-fav-btn">
+              ${saved ? "❤️ 已收藏" : "🤍 喜歡收藏"}
+            </button>
+            <button type="button" class="btn-primary" id="card-next-btn">
+              🎲 抽下一個
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("card-next-btn").addEventListener("click", drawRandomCard);
+      document.getElementById("card-fav-btn").addEventListener("click", () => toggleFav(card));
+    }
+
+    function renderListView() {
+      const pairChips = document.getElementById("pair-chips");
+      const pairCountLabel = document.getElementById("pair-count-label");
+      const listOutput = document.getElementById("list-output");
+      const loadMoreBtn = document.getElementById("load-more-btn");
+
+      pairCountLabel.textContent = `共 ${cachedPairs.length} 種吉畫配對`;
+
+      if (cachedPairs.length === 0) {
+        pairChips.innerHTML = "";
+        listOutput.innerHTML = `<div class="empty-state">目前條件下沒有符合的筆畫配對</div>`;
+        loadMoreBtn.style.display = "none";
+        return;
+      }
+
+      const chipsHtml = [
+        `<button type="button" class="chip-btn ${state.selectedPairKey === "all" ? "active" : ""}" data-pair="all">全部 (${totalMatches})</button>`,
+        ...cachedPairs.map(p =>
+          `<button type="button" class="chip-btn ${state.selectedPairKey === p.key ? "active" : ""}" data-pair="${p.key}">${p.s1}+${p.s2}畫 (${p.count})</button>`
+        )
+      ].join("");
+
+      pairChips.innerHTML = chipsHtml;
+      pairChips.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedPairKey = btn.dataset.pair;
+          state.listLimit = 60;
+          renderListView();
+        });
+      });
+
+      const targetPairs = state.selectedPairKey === "all"
+        ? cachedPairs
+        : cachedPairs.filter(p => p.key === state.selectedPairKey);
+
+      const items = [];
+      let hasMore = false;
+      for (const p of targetPairs) {
+        for (const c1 of p.c1List) {
+          for (const c2 of p.c2List) {
+            if (c1.c === c2.c) continue;
+            if (items.length >= state.listLimit) {
+              hasMore = true;
+              break;
+            }
+            items.push({
+              fullName: `${state.surname}${c1.c}${c2.c}`,
+              surname: state.surname,
+              surnameStrokes: state.surnameStrokes,
+              c1,
+              c2,
+              grids: p.grids
+            });
+          }
+          if (hasMore) break;
+        }
+        if (hasMore) break;
+      }
+
+      loadMoreBtn.style.display = hasMore ? "inline-flex" : "none";
+      document.getElementById("list-title").textContent = `顯示 ${items.length} 組`;
+
+      listOutput.innerHTML = "";
+      for (const item of items) {
+        const saved = isFav(item.fullName);
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `
+          <div>
+            <div class="list-name">${item.fullName} <span style="font-size:0.85rem;font-weight:400;color:var(--text-muted);">${item.c1.z} ${item.c2.z}</span></div>
+            <div class="list-sub">畫數 ${item.surnameStrokes}-${item.c1.s}-${item.c2.s} ｜ 人${item.grids.ren} 地${item.grids.di} 外${item.grids.wai} 總${item.grids.zong} ｜ ${item.grids.sancai}</div>
+          </div>
+          <button type="button" class="icon-btn ${saved ? "saved" : ""}">${saved ? "❤️" : "🤍"}</button>
+        `;
+        div.querySelector("button").addEventListener("click", () => toggleFav(item));
+        listOutput.appendChild(div);
+      }
+    }
+
+    function renderFavView() {
+      document.getElementById("fav-count").textContent = favorites.length;
+      const out = document.getElementById("fav-output");
+
+      if (favorites.length === 0) {
+        out.innerHTML = `<div class="empty-state">目前還沒有收藏的名字。<br />到「抽卡挑選」按愛心就可以加入這裡。</div>`;
+        return;
+      }
+
+      out.innerHTML = "";
+      favorites.forEach((f, index) => {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.innerHTML = `
+          <div>
+            <div class="list-name">${f.fullName} <span style="font-size:0.85rem;font-weight:400;color:var(--text-muted);">${f.zhuyin}</span></div>
+            <div class="list-sub">畫數 ${f.strokes} ｜ ${f.gridsSummary}</div>
+          </div>
+          <button type="button" class="icon-btn" title="移除">✕</button>
+        `;
+        div.querySelector("button").addEventListener("click", () => {
+          favorites.splice(index, 1);
+          saveJSON(STORAGE_FAV_KEY, favorites);
+          renderFavView();
+          renderCurrentCard();
+          renderListView();
+        });
+        out.appendChild(div);
+      });
+    }
+
+    function renderToneButtons(containerId, currentVal, onChange) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      for (const t of TONES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip-btn ${currentVal === t.id ? "active" : ""}`;
+        btn.textContent = t.label;
+        btn.addEventListener("click", () => onChange(t.id));
+        el.appendChild(btn);
+      }
+    }
+
+    function syncAllToneButtons() {
+      const setTone1 = (val) => {
+        state.tone1 = val;
+        if (val !== 0) {
+          state.lockChar1 = "";
+          document.getElementById("lock-char1").value = "";
+        }
+        syncAllToneButtons();
+        recompute();
+      };
+      const setTone2 = (val) => {
+        state.tone2 = val;
+        if (val !== 0) {
+          state.lockChar2 = "";
+          document.getElementById("lock-char2").value = "";
+        }
+        syncAllToneButtons();
+        recompute();
+      };
+
+      renderToneButtons("quick-tone1", state.tone1, setTone1);
+      renderToneButtons("filter-tone1", state.tone1, setTone1);
+      renderToneButtons("quick-tone2", state.tone2, setTone2);
+      renderToneButtons("filter-tone2", state.tone2, setTone2);
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === viewName);
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    let toastTimer = null;
+    function showToast(msg, duration = 2000) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+    }
+
+    // 綁定事件
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    document.getElementById("goto-filter-btn").addEventListener("click", () => switchView("filter"));
+
+    document.getElementById("surname-input").addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      if (!val) return;
+      state.surname = val;
+      if (SURNAME_STROKES_MAP[val]) {
+        state.surnameStrokes = SURNAME_STROKES_MAP[val];
+        document.getElementById("surname-strokes").value = state.surnameStrokes;
+      } else if (val.length === 2 && SURNAME_STROKES_MAP[val[0]] && SURNAME_STROKES_MAP[val[1]]) {
+        state.surnameStrokes = SURNAME_STROKES_MAP[val[0]] + SURNAME_STROKES_MAP[val[1]];
+        document.getElementById("surname-strokes").value = state.surnameStrokes;
+      }
+      recompute();
+    });
+
+    document.getElementById("surname-strokes").addEventListener("input", (e) => {
+      const n = Number.parseInt(e.target.value, 10);
+      if (Number.isInteger(n) && n >= 1 && n <= 50) {
+        state.surnameStrokes = n;
+        recompute();
+      }
+    });
+
+    document.getElementById("lock-char1").addEventListener("input", (e) => {
+      state.lockChar1 = e.target.value.trim();
+      recompute();
+    });
+
+    document.getElementById("lock-char2").addEventListener("input", (e) => {
+      state.lockChar2 = e.target.value.trim();
+      recompute();
+    });
+
+    ["m", "f", "n"].forEach(g => {
+      document.getElementById(`gender-${g}`).addEventListener("change", (e) => {
+        state.genders[g] = e.target.checked;
+        recompute();
+      });
+    });
+
+    ["ren", "di", "zong", "wai", "sancai"].forEach(r => {
+      document.getElementById(`rule-${r}`).addEventListener("change", (e) => {
+        state.rules[r] = e.target.checked;
+        recompute();
+      });
+    });
+
+    document.getElementById("load-more-btn").addEventListener("click", () => {
+      state.listLimit += 60;
+      renderListView();
+    });
+
+    document.getElementById("add-char-btn").addEventListener("click", () => {
+      const c = document.getElementById("add-char").value.trim();
+      const s = Number.parseInt(document.getElementById("add-strokes").value, 10);
+      const z = document.getElementById("add-zhuyin").value.trim();
+      const t = Number.parseInt(document.getElementById("add-tone").value, 10);
+      const g = document.getElementById("add-gender").value;
+
+      if (!c || !Number.isInteger(s) || s < 1 || s > 40) {
+        showToast("請輸入 1 個中文字與正確的康熙筆畫");
+        return;
+      }
+
+      customChars = customChars.filter(x => x.c !== c);
+      customChars.push({ c, s, t, z, g });
+      saveJSON(STORAGE_CUSTOM_KEY, customChars);
+
+      document.getElementById("add-char").value = "";
+      document.getElementById("add-strokes").value = "";
+      document.getElementById("add-zhuyin").value = "";
+      showToast(`已加入自訂字「${c}」（${s} 畫）`);
+      recompute();
+    });
+
+    document.getElementById("copy-fav-btn").addEventListener("click", async () => {
+      if (favorites.length === 0) {
+        showToast("口袋名單目前是空的");
+        return;
+      }
+      const text = "【取名口袋名單】\n" + favorites.map((f, i) =>
+        `${i + 1}. ${f.fullName}（${f.zhuyin || f.strokes}）${f.gridsSummary}`
+      ).join("\n");
+
+      const copied = await copyToClipboard(text);
+      if (copied) {
+        showToast("已複製口袋名單\n可直接貼到 LINE 群組", 2000);
+      } else {
+        prompt("請長按以下文字複製：", text);
+      }
+    });
+
+    // 初始化
+    syncAllToneButtons();
+    recompute();
+  </script>
+</body>
+
+</html>
